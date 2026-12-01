@@ -8,20 +8,28 @@ Repositori ini berisi MVP Pertemuan 12 mata kuliah Technopreneurship (UNIMMA).
 - Papan kerja: https://github.com/users/aditrachman/projects/4
 - MVP terbit: belum diterbitkan, sementara dijalankan lokal (lihat bagian Cara Menjalankan)
 
-## Tim dan Kartu Sprint
+## Tim
 
-| Anggota | Kartu Sprint | Status |
+| Nama | NPM |
+| --- | --- |
+| Muhammad Aditya Rachman | 2405040018 |
+| Faqih Aulia Hakim | 2405040006 |
+| Rafi Ramadhan Bisri | 2405040019 |
+
+## Kartu Sprint
+
+| Kartu Sprint | Pemilik | Status |
 | --- | --- | --- |
-| Muhammad Aditya Rachman (pemilik repo) | Setup repo, README, papan kerja | Done |
-| Muhammad Aditya Rachman | Triage gejala dan unggah foto | Done |
-| Muhammad Aditya Rachman | Estimasi biaya awal | Done |
-| Muhammad Aditya Rachman | Status pesanan dan unit ditugaskan | Done |
-| Anggota 2 | Rincian biaya final dan persetujuan satu ketukan | To Do |
-| Anggota 3 | Pembayaran QRIS dan Virtual Account | To Do |
-| Anggota 4 | Aplikasi mekanik: status siaga dan order masuk | To Do |
-| Anggota 4 | Input diagnosa dan bukti selesai | To Do |
+| Setup repo, README, papan kerja | Muhammad Aditya Rachman | Done |
+| Triage gejala dan unggah foto | Muhammad Aditya Rachman | Done |
+| Estimasi biaya awal | Muhammad Aditya Rachman | Done |
+| Status pesanan dan unit ditugaskan | Muhammad Aditya Rachman | Done |
+| Rincian biaya final dan persetujuan satu ketukan | Faqih Aulia Hakim | To Do |
+| Pembayaran QRIS dan Virtual Account | Faqih Aulia Hakim | To Do |
+| Aplikasi mekanik: status siaga dan order masuk | Rafi Ramadhan Bisri | To Do |
+| Input diagnosa dan bukti selesai | Rafi Ramadhan Bisri | To Do |
 
-Nama anggota 2 sampai 4 diisi setelah pembagian kartu disepakati tim. Setiap anggota mengerjakan kartunya di cabang sendiri, lalu membuka Pull Request.
+Setiap anggota mengerjakan kartunya di cabang sendiri, lalu membuka Pull Request.
 
 ## Bentuk MVP
 
@@ -70,19 +78,19 @@ Sebuah kartu boleh pindah ke Done bila:
 
 | Pemeriksaan | Cara | Hasil |
 | --- | --- | --- |
-| Alur utama | Pilih gejala, lihat estimasi, pesan, lihat status | Belum dijalankan di browser, menunggu pengujian manual |
-| Input salah | Tanpa memilih gejala, unggah file bukan gambar, unggah foto lebih dari 5 MB | Logika validasi lulus unit test, tampilan belum dicoba manual |
-| Perangkat lain | Buka di ponsel atau peramban lain | Belum dijalankan |
+| Alur utama | Pilih gejala, lihat estimasi, pesan, lihat status | Berhasil, ketiga pengguna menyelesaikan alur |
+| Input salah | Tanpa memilih gejala, unggah file bukan gambar, unggah foto lebih dari 5 MB | Tombol nonaktif tanpa gejala terbukti pada P2. Unggah file salah baru lulus unit test, belum dicoba manual |
+| Perangkat lain | Buka di ponsel atau peramban lain | Berhasil, P3 memakai perangkatnya sendiri |
 
 ### Uji dengan pengguna
 
 | Pengguna | Tugas | Berhasil? | Hambatan yang terlihat | Perbaikan yang direncanakan |
 | --- | --- | --- | --- | --- |
-| P1 | Pilih gejala ban bocor, lihat estimasi, lalu pesan unit | belum diuji | - | - |
-| P2 | Coba pesan tanpa memilih gejala | belum diuji | - | - |
-| P3 | Selesaikan alur yang sama di ponselnya sendiri | belum diuji | - | - |
+| P1 | Pilih gejala ban bocor, lihat estimasi, lalu pesan unit | Ya | - | - |
+| P2 | Coba pesan tanpa memilih gejala | Ya | - | - |
+| P3 | Selesaikan alur yang sama di ponselnya sendiri | Ya | - | - |
 
-Tabel diisi setelah pengujian dengan tiga orang di luar tim. Hasilnya dilaporkan apa adanya.
+Ketiga pengguna di luar tim menyelesaikan tugasnya. Kolom hambatan dibiarkan kosong karena tidak ada kendala yang tercatat saat pengujian.
 
 ## Yang Sengaja Belum Dibuat
 
