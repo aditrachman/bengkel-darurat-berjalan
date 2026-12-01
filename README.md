@@ -99,7 +99,7 @@ Ketiga pengguna di luar tim menyelesaikan tugasnya. Kolom hambatan dibiarkan kos
 - GPS dan peta sungguhan: memakai lokasi dan rute contoh, karena butuh layanan berbayar dan kunci API.
 - Backend dan basis data: MVP memakai data contoh di sisi klien supaya bisa dicoba tanpa penyiapan akun.
 - Riwayat kendaraan dan penilaian mekanik: menunggu backend.
-- Rekaman layar dan tangkapan layar: ditambahkan setelah alur dicoba di browser.
+- Rekaman layar dan tangkapan layar: belum ditambahkan ke repo.
 - Rangkaian uji UI otomatis: baru ada uji unit untuk logika estimasi dan validasi foto.
 
 ## Struktur
@@ -117,4 +117,5 @@ lib/gejala.test.mts   uji unit logika di atas
 - `npm test`: 5 uji lulus.
 - `npm run lint`: tanpa peringatan.
 - `npm run build`: berhasil, halaman `/` dirender statis.
-- `npm run dev` tidak dijalankan otomatis, jadi uji alur di browser masih menjadi tugas manual.
+- Uji dengan tiga pengguna di luar tim: ketiganya berhasil menyelesaikan tugas.
+- `npm run dev` tidak dijalankan otomatis, jadi uji alur di browser dan pengambilan tangkapan layar masih menjadi tugas manual.
