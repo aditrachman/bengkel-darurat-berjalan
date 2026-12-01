@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { RINCIAN_FINAL, totalBiaya } from "@/lib/biaya";
 import {
   GEJALA,
   LOKASI,
@@ -10,8 +11,18 @@ import {
   validasiFoto,
   type GejalaId,
 } from "@/lib/gejala";
+import { Pembayaran } from "./_components/Pembayaran";
+import { RincianBiaya } from "./_components/RincianBiaya";
+import { Baris, Peta } from "./_components/ui";
 
-type Langkah = "triage" | "estimasi" | "pesan";
+type Langkah = "triage" | "estimasi" | "pesan" | "rincian" | "bayar";
+
+const LANGKAH_SEBELUM: Record<Exclude<Langkah, "triage">, Langkah> = {
+  estimasi: "triage",
+  pesan: "estimasi",
+  rincian: "pesan",
+  bayar: "rincian",
+};
 
 export default function Home() {
   const [langkah, setLangkah] = useState<Langkah>("triage");
@@ -57,7 +68,7 @@ export default function Home() {
         {langkah !== "triage" && (
           <button
             type="button"
-            onClick={() => setLangkah(langkah === "pesan" ? "estimasi" : "triage")}
+            onClick={() => setLangkah(LANGKAH_SEBELUM[langkah])}
             className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-medium"
           >
             Kembali
@@ -229,13 +240,24 @@ export default function Home() {
           </div>
 
           <p className="text-xs text-navy/55">
-            Rincian biaya final dan persetujuan dikerjakan di kartu lain. Tidak ada komponen
-            dibongkar sebelum kamu setuju.
+            Tekan tombol di bawah untuk melanjutkan ke rincian biaya final.
           </p>
         </section>
       )}
 
-      <footer className="sticky bottom-0 mt-auto space-y-2 border-t border-navy/10 bg-cream/95 px-5 py-4 backdrop-blur">
+      {langkah === "rincian" && (
+        <RincianBiaya
+          onSetuju={() => setLangkah("bayar")}
+          onTolak={() => setLangkah("pesan")}
+        />
+      )}
+
+      {langkah === "bayar" && (
+        <Pembayaran total={totalBiaya(RINCIAN_FINAL)} onSelesai={batalkan} />
+      )}
+
+      {langkah !== "rincian" && langkah !== "bayar" && (
+        <footer className="sticky bottom-0 mt-auto space-y-2 border-t border-navy/10 bg-cream/95 px-5 py-4 backdrop-blur">
         {langkah === "triage" && (
           <>
             {!gejala && (
@@ -268,49 +290,25 @@ export default function Home() {
         )}
 
         {langkah === "pesan" && (
-          <button
-            type="button"
-            onClick={batalkan}
-            className="w-full rounded-2xl border border-navy/15 py-3.5 text-sm font-semibold"
-          >
-            Batalkan pesanan
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setLangkah("rincian")}
+              className="w-full rounded-2xl bg-orange py-3.5 text-sm font-semibold text-navy"
+            >
+              Mekanik sudah tiba
+            </button>
+            <button
+              type="button"
+              onClick={batalkan}
+              className="w-full rounded-2xl border border-navy/15 py-3.5 text-sm font-semibold"
+            >
+              Batalkan pesanan
+            </button>
+          </>
         )}
-      </footer>
+        </footer>
+      )}
     </main>
-  );
-}
-
-function Baris({ label, nilai }: { label: string; nilai: string }) {
-  return (
-    <div className="flex items-center justify-between py-1 text-sm">
-      <span className="text-navy/60">{label}</span>
-      <span className="font-medium">{nilai}</span>
-    </div>
-  );
-}
-
-function Peta() {
-  return (
-    <div className="relative h-36 overflow-hidden rounded-2xl bg-[#EDE7DC] ring-1 ring-navy/5">
-      <svg viewBox="0 0 360 144" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <rect width="360" height="144" fill="#EDE7DC" />
-        <path d="M-10 40 H370" stroke="#F7F3EC" strokeWidth="14" />
-        <path d="M120 -10 V154" stroke="#F7F3EC" strokeWidth="12" />
-        <path d="M250 -10 V154" stroke="#F7F3EC" strokeWidth="10" />
-        <rect x="20" y="66" width="70" height="34" rx="6" fill="#D8E4D0" />
-        <rect x="150" y="10" width="80" height="22" rx="5" fill="#D8E4D0" />
-        <rect x="270" y="90" width="70" height="40" rx="6" fill="#D8E4D0" />
-        <path
-          d="M60 118 C 110 92, 170 96, 215 66 S 280 44, 310 48"
-          fill="none"
-          stroke="#10203C"
-          strokeWidth="3"
-          strokeDasharray="7 5"
-        />
-        <circle cx="310" cy="48" r="7" fill="#F97316" />
-        <circle cx="60" cy="118" r="5" fill="#10203C" />
-      </svg>
-    </div>
   );
 }
