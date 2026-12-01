@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bengkel Darurat Berjalan
 
-## Getting Started
+Layanan perbaikan kendaraan darurat on-site: pengendara memilih gejala kerusakan, melihat estimasi biaya dan waktu tiba, lalu memesan unit bengkel berjalan terdekat tanpa harus menebak harga.
 
-First, run the development server:
+Repositori ini berisi MVP Pertemuan 12 mata kuliah Technopreneurship (UNIMMA).
+
+- Repositori: https://github.com/aditrachman/bengkel-darurat-berjalan
+- Papan kerja: https://github.com/users/aditrachman/projects/4
+- MVP terbit: belum diterbitkan, sementara dijalankan lokal (lihat bagian Cara Menjalankan)
+
+## Tim dan Kartu Sprint
+
+| Anggota | Kartu Sprint | Status |
+| --- | --- | --- |
+| Muhammad Aditya Rachman (pemilik repo) | Setup repo, README, papan kerja | Done |
+| Muhammad Aditya Rachman | Triage gejala dan unggah foto | Done |
+| Muhammad Aditya Rachman | Estimasi biaya awal | Done |
+| Muhammad Aditya Rachman | Status pesanan dan unit ditugaskan | Done |
+| Anggota 2 | Rincian biaya final dan persetujuan satu ketukan | To Do |
+| Anggota 3 | Pembayaran QRIS dan Virtual Account | To Do |
+| Anggota 4 | Aplikasi mekanik: status siaga dan order masuk | To Do |
+| Anggota 4 | Input diagnosa dan bukti selesai | To Do |
+
+Nama anggota 2 sampai 4 diisi setelah pembagian kartu disepakati tim. Setiap anggota mengerjakan kartunya di cabang sendiri, lalu membuka Pull Request.
+
+## Bentuk MVP
+
+Yang dipilih: **MVP fungsional satu alur utama**, yaitu jalur pengendara dari memilih gejala sampai melihat status unit yang ditugaskan.
+
+Asumsi paling berisiko: pengendara yang sedang mogok mau menyelesaikan pemesanan lewat aplikasi tanpa dibantu orang lain, dan tetap merasa aman karena harga serta waktu tiba terlihat di awal. Prototipe klik tidak cukup untuk menguji ini karena pengguna tidak benar-benar menyelesaikan pemesanan. Landing page dan concierge juga tidak menguji alurnya. Karena itu alur utama dibuat berjalan dengan data contoh, tanpa backend, supaya bisa dicoba orang lain lewat satu tautan.
+
+Data armada, mekanik, dan tarif masih data contoh di `lib/gejala.ts`. Belum ada koneksi ke GPS atau peta sungguhan.
+
+## Cara Menjalankan
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000. Tampilan dibuat untuk layar ponsel, jadi gunakan mode perangkat di browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Perintah lain:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test        # uji logika estimasi dan validasi foto
+npm run lint    # ESLint
+npm run build   # build produksi
+```
 
-## Learn More
+## Alur Utama
 
-To learn more about Next.js, take a look at the following resources:
+1. Layar awal: lokasi contoh, pilih satu dari empat gejala (ban bocor, aki soak, overheat, kelistrikan), tambah satu foto bila ada. Tombol `Lihat Estimasi` baru aktif setelah gejala dipilih.
+2. Estimasi: perkiraan waktu tiba, jarak unit terdekat, rincian tarif dasar dan jasa, serta peringatan skenario terburuk.
+3. Pesan: unit dan mekanik yang ditugaskan, tahapan perjalanan, tombol batalkan pesanan.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Definition of Done
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sebuah kartu boleh pindah ke Done bila:
 
-## Deploy on Vercel
+1. Kode sudah digabung ke `main` lewat Pull Request.
+2. `npm run lint`, `npm test`, dan `npm run build` lulus.
+3. Alur kartu sudah dicoba di browser desktop dan lebar layar ponsel.
+4. Tidak ada kunci API, kata sandi, atau data pribadi di repositori.
+5. Sudah dibaca minimal satu anggota lain sebagai reviewer Pull Request.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Catatan Uji
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Pemeriksaan mandiri (sebelum dicoba pengguna)
+
+| Pemeriksaan | Cara | Hasil |
+| --- | --- | --- |
+| Alur utama | Pilih gejala, lihat estimasi, pesan, lihat status | Belum dijalankan di browser, menunggu pengujian manual |
+| Input salah | Tanpa memilih gejala, unggah file bukan gambar, unggah foto lebih dari 5 MB | Logika validasi lulus unit test, tampilan belum dicoba manual |
+| Perangkat lain | Buka di ponsel atau peramban lain | Belum dijalankan |
+
+### Uji dengan pengguna
+
+| Pengguna | Tugas | Berhasil? | Hambatan yang terlihat | Perbaikan yang direncanakan |
+| --- | --- | --- | --- | --- |
+| P1 | Pilih gejala ban bocor, lihat estimasi, lalu pesan unit | belum diuji | - | - |
+| P2 | Coba pesan tanpa memilih gejala | belum diuji | - | - |
+| P3 | Selesaikan alur yang sama di ponselnya sendiri | belum diuji | - | - |
+
+Tabel diisi setelah pengujian dengan tiga orang di luar tim. Hasilnya dilaporkan apa adanya.
+
+## Yang Sengaja Belum Dibuat
+
+- Rincian biaya final, persetujuan satu ketukan, dan pembayaran QRIS: kartu terpisah untuk anggota lain.
+- Aplikasi mekanik: kartu terpisah.
+- GPS dan peta sungguhan: memakai lokasi dan rute contoh, karena butuh layanan berbayar dan kunci API.
+- Backend dan basis data: MVP memakai data contoh di sisi klien supaya bisa dicoba tanpa penyiapan akun.
+- Riwayat kendaraan dan penilaian mekanik: menunggu backend.
+- Rekaman layar dan tangkapan layar: ditambahkan setelah alur dicoba di browser.
+- Rangkaian uji UI otomatis: baru ada uji unit untuk logika estimasi dan validasi foto.
+
+## Struktur
+
+```
+app/page.tsx          alur tiga langkah (triage, estimasi, pesan)
+app/layout.tsx        metadata dan font
+app/globals.css       warna dan dasar tampilan
+lib/gejala.ts         data gejala, hitung estimasi, validasi foto
+lib/gejala.test.mts   uji unit logika di atas
+```
+
+## Pemeriksaan yang Sudah Dijalankan
+
+- `npm test`: 5 uji lulus.
+- `npm run lint`: tanpa peringatan.
+- `npm run build`: berhasil, halaman `/` dirender statis.
+- `npm run dev` tidak dijalankan otomatis, jadi uji alur di browser masih menjadi tugas manual.

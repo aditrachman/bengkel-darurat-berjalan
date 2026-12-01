@@ -1,103 +1,316 @@
-import Image from "next/image";
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import {
+  GEJALA,
+  LOKASI,
+  UNIT_TERDEKAT,
+  hitungEstimasi,
+  rupiah,
+  validasiFoto,
+  type GejalaId,
+} from "@/lib/gejala";
+
+type Langkah = "triage" | "estimasi" | "pesan";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [langkah, setLangkah] = useState<Langkah>("triage");
+  const [gejala, setGejala] = useState<GejalaId | null>(null);
+  const [namaFoto, setNamaFoto] = useState<string | null>(null);
+  const [pesanFoto, setPesanFoto] = useState<string | null>(null);
+  const inputFoto = useRef<HTMLInputElement>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const estimasi = useMemo(() => (gejala ? hitungEstimasi(gejala) : null), [gejala]);
+  const gejalaAktif = GEJALA.find((item) => item.id === gejala);
+
+  function pilihGejala(id: GejalaId) {
+    setGejala(id);
+  }
+
+  function ambilFoto(file: File | undefined) {
+    if (!file) return;
+    const salah = validasiFoto(file);
+    setPesanFoto(salah);
+    setNamaFoto(salah ? null : file.name);
+  }
+
+  function batalkan() {
+    setLangkah("triage");
+    setGejala(null);
+    setNamaFoto(null);
+    setPesanFoto(null);
+  }
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-cream text-navy">
+      <header className="flex items-center justify-between px-5 pt-6 pb-4">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-navy text-lg text-white">
+            B
+          </span>
+          <span className="text-sm font-semibold leading-tight">
+            Bengkel Darurat
+            <br />
+            Berjalan
+          </span>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+        {langkah !== "triage" && (
+          <button
+            type="button"
+            onClick={() => setLangkah(langkah === "pesan" ? "estimasi" : "triage")}
+            className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-medium"
+          >
+            Kembali
+          </button>
+        )}
+      </header>
+
+      {langkah === "triage" && (
+        <section className="flex flex-1 flex-col gap-4 px-5">
+          <Peta />
+
+          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-navy/5">
+            <p className="text-xs font-medium text-navy/50">Lokasi contoh dari GPS</p>
+            <p className="mt-1 text-sm font-semibold">{LOKASI}</p>
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-bold leading-snug">
+              Apa yang terjadi pada kendaraanmu?
+            </h1>
+            <p className="mt-1 text-sm text-navy/60">
+              Cukup pilih yang paling mirip. Tidak perlu istilah teknis.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {GEJALA.map((item) => {
+              const aktif = item.id === gejala;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={aktif}
+                  onClick={() => pilihGejala(item.id)}
+                  className={`rounded-2xl p-4 text-left ring-1 transition ${
+                    aktif
+                      ? "bg-orange/10 ring-2 ring-orange"
+                      : "bg-white ring-navy/10 hover:ring-navy/30"
+                  }`}
+                >
+                  <span className="text-sm font-semibold">{item.label}</span>
+                  <span className="mt-1 block text-xs text-navy/55">{item.detail}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <input
+            ref={inputFoto}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => ambilFoto(e.target.files?.[0])}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+          <div className="rounded-2xl border border-dashed border-navy/25 bg-white/60 p-4">
+            {namaFoto ? (
+              <div className="flex items-center justify-between gap-3">
+                <p className="truncate text-sm font-medium">{namaFoto}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNamaFoto(null);
+                    setPesanFoto(null);
+                    if (inputFoto.current) inputFoto.current.value = "";
+                  }}
+                  className="text-xs font-semibold text-orange"
+                >
+                  Hapus
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => inputFoto.current?.click()}
+                className="w-full text-left"
+              >
+                <span className="text-sm font-semibold">Tambah 1 foto kendaraan</span>
+                <span className="mt-1 block text-xs text-navy/55">
+                  Membantu mekanik menyiapkan perkakas
+                </span>
+              </button>
+            )}
+            {pesanFoto && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+                {pesanFoto}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {langkah === "estimasi" && estimasi && gejalaAktif && (
+        <section className="flex flex-1 flex-col gap-4 px-5">
+          <Peta />
+
+          <div className="flex items-center justify-between rounded-2xl bg-navy px-4 py-3 text-white">
+            <div>
+              <p className="text-xs text-white/60">Perkiraan tiba</p>
+              <p className="text-2xl font-bold">± {UNIT_TERDEKAT.etaMenit} menit</p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-white/60">Unit terdekat</p>
+              <p className="text-sm font-semibold">{UNIT_TERDEKAT.jarakKm} km</p>
+            </div>
+          </div>
+
+          <h2 className="text-xl font-bold">{gejalaAktif.label}</h2>
+
+          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-navy/5">
+            <Baris label="Panggilan darurat on-site" nilai={rupiah(estimasi.tarifDasar)} />
+            <Baris label={estimasi.jasa} nilai={rupiah(estimasi.jasaBiaya)} />
+            <div className="mt-3 flex items-center justify-between border-t border-navy/10 pt-3">
+              <span className="text-sm font-semibold">Perkiraan awal</span>
+              <span className="text-lg font-bold">{rupiah(estimasi.perkiraan)}</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-orange/10 p-4 ring-1 ring-orange/30">
+            <p className="text-sm font-semibold">
+              Skenario terburuk: hingga {rupiah(estimasi.skenarioTerburuk)}
+            </p>
+            <p className="mt-1 text-xs text-navy/70">
+              Jika ternyata ada kerusakan lebih serius, sudah termasuk biaya layanan dan suku
+              cadang. Kamu tetap harus menyetujui rinciannya dulu.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {langkah === "pesan" && (
+        <section className="flex flex-1 flex-col gap-4 px-5">
+          <div className="rounded-2xl bg-navy px-4 py-3 text-sm font-semibold text-white">
+            Unit terdekat sudah ditugaskan
+          </div>
+
+          <Peta />
+
+          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-navy/5">
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-xs text-navy/55">Mekanik tiba dalam</p>
+                <p className="text-3xl font-bold">{UNIT_TERDEKAT.etaMenit} menit</p>
+              </div>
+              <p className="text-right text-xs text-navy/55">
+                {UNIT_TERDEKAT.jarakKm} km lagi
+                <span className="mt-1 block text-sm font-semibold text-navy">
+                  Dalam perjalanan
+                </span>
+              </p>
+            </div>
+            <ol className="mt-4 flex justify-between border-t border-navy/10 pt-3 text-[11px] text-navy/45">
+              <li>Ditugaskan</li>
+              <li className="font-semibold text-navy">Dalam perjalanan</li>
+              <li>Tiba di lokasi</li>
+            </ol>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-navy/5">
+            <span className="grid size-10 place-items-center rounded-full bg-cream font-semibold">
+              {UNIT_TERDEKAT.mekanik.charAt(0)}
+            </span>
+            <div>
+              <p className="text-sm font-semibold">{UNIT_TERDEKAT.mekanik}</p>
+              <p className="text-xs text-navy/55">
+                Minibus Unit {UNIT_TERDEKAT.kode} · Plat {UNIT_TERDEKAT.plat}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-xs text-navy/55">
+            Rincian biaya final dan persetujuan dikerjakan di kartu lain. Tidak ada komponen
+            dibongkar sebelum kamu setuju.
+          </p>
+        </section>
+      )}
+
+      <footer className="sticky bottom-0 mt-auto space-y-2 border-t border-navy/10 bg-cream/95 px-5 py-4 backdrop-blur">
+        {langkah === "triage" && (
+          <>
+            {!gejala && (
+              <p className="text-center text-xs text-navy/50">Pilih satu gejala dulu</p>
+            )}
+            <button
+              type="button"
+              disabled={!gejala}
+              onClick={() => setLangkah("estimasi")}
+              className="w-full rounded-2xl bg-orange py-3.5 text-sm font-semibold text-navy disabled:cursor-not-allowed disabled:bg-navy/15 disabled:text-navy/40"
+            >
+              Lihat Estimasi
+            </button>
+          </>
+        )}
+
+        {langkah === "estimasi" && (
+          <>
+            <p className="text-center text-xs text-navy/50">
+              Tidak ada pekerjaan dimulai tanpa persetujuanmu
+            </p>
+            <button
+              type="button"
+              onClick={() => setLangkah("pesan")}
+              className="w-full rounded-2xl bg-orange py-3.5 text-sm font-semibold text-navy"
+            >
+              Pesan Sekarang
+            </button>
+          </>
+        )}
+
+        {langkah === "pesan" && (
+          <button
+            type="button"
+            onClick={batalkan}
+            className="w-full rounded-2xl border border-navy/15 py-3.5 text-sm font-semibold"
+          >
+            Batalkan pesanan
+          </button>
+        )}
       </footer>
+    </main>
+  );
+}
+
+function Baris({ label, nilai }: { label: string; nilai: string }) {
+  return (
+    <div className="flex items-center justify-between py-1 text-sm">
+      <span className="text-navy/60">{label}</span>
+      <span className="font-medium">{nilai}</span>
+    </div>
+  );
+}
+
+function Peta() {
+  return (
+    <div className="relative h-36 overflow-hidden rounded-2xl bg-[#EDE7DC] ring-1 ring-navy/5">
+      <svg viewBox="0 0 360 144" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <rect width="360" height="144" fill="#EDE7DC" />
+        <path d="M-10 40 H370" stroke="#F7F3EC" strokeWidth="14" />
+        <path d="M120 -10 V154" stroke="#F7F3EC" strokeWidth="12" />
+        <path d="M250 -10 V154" stroke="#F7F3EC" strokeWidth="10" />
+        <rect x="20" y="66" width="70" height="34" rx="6" fill="#D8E4D0" />
+        <rect x="150" y="10" width="80" height="22" rx="5" fill="#D8E4D0" />
+        <rect x="270" y="90" width="70" height="40" rx="6" fill="#D8E4D0" />
+        <path
+          d="M60 118 C 110 92, 170 96, 215 66 S 280 44, 310 48"
+          fill="none"
+          stroke="#10203C"
+          strokeWidth="3"
+          strokeDasharray="7 5"
+        />
+        <circle cx="310" cy="48" r="7" fill="#F97316" />
+        <circle cx="60" cy="118" r="5" fill="#10203C" />
+      </svg>
     </div>
   );
 }
